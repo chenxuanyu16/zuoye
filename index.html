@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>三元一次线性方程组的几何意义——无解</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101724;color:#edf4ff;font:16px/1.6 "Microsoft YaHei",system-ui,sans-serif}main{max-width:1150px;margin:auto;padding:28px 20px}h1{font-size:clamp(22px,3vw,34px);margin:0 0 5px;line-height:1.35}p{margin:0;color:#a7b6cb}header{margin-bottom:22px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}.stage,.panel{border:1px solid #354258;border-radius:18px;background:#172234;overflow:hidden}.stage{position:relative}canvas{display:block;width:100%;height: min(58vh,550px);min-height:360px;touch-action:none;background:radial-gradient(ellipse at center,#25354c,#111a2a 75%)}.controls{display:flex;gap:9px;align-items:center;flex-wrap:wrap;padding:13px;background:#1b2639;border-top:1px solid #354258}button{cursor:pointer;border:1px solid #485a74;border-radius:8px;background:#24344a;color:#f0f5ff;font:inherit;padding:8px 12px}button:hover{background:#344a65}button.primary{background:#52c7d2;color:#10202c;border:0;font-weight:bold}input{accent-color:#52c7d2;width:115px}.panel{padding:18px}.panel h2{font-size:18px;margin:0 0 12px}.eq{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #344154;font-size:15px}.sw{width:12px;height:12px;border-radius:3px;flex:0 0 12px}.proof{margin-top:20px;font-size:15px;color:#dce5f4}.proof strong{color:#f7d783}.math{font-family:Cambria,Georgia,serif;font-size:17px;margin:7px 0;color:white}.hint{font-size:13px;margin:10px 0 0;color:#a7b6cb}.result{margin-top:16px;background:#243d3d;color:#b8f2d5;padding:12px;border-radius:9px;font-weight:bold}.legend{display:flex;gap:16px;flex-wrap:wrap;padding:10px 15px;font-size:13px;color:#c6d3e7}.legend span{white-space:nowrap}.dash{display:inline-block;width:22px;border-top:2px dashed #b9cce5;vertical-align:middle;margin-right:5px}.line{display:inline-block;width:22px;border-top:3px solid #f6e5b5;vertical-align:middle;margin-right:5px}.overlay{position:absolute;left:15px;top:12px;pointer-events:none;font-size:13px;color:#c1d0e3;background:#101724b0;border-radius:7px;padding:5px 10px}@media(max-width:800px){.layout{grid-template-columns:1fr}canvas{min-height:330px;height:48vh}main{padding:17px 12px}}
+</style></head>
+<body><main><header><h1>三元一次线性方程组的几何意义——无解</h1><p>旋转、放大三维模型，观察三个平面为什么不可能拥有公共交点。</p></header>
+<div class="layout"><section class="stage"><canvas id="scene" aria-label="三维空间中的三个平面"></canvas><div class="overlay">拖动旋转 · 滚轮或滑块缩放</div><div class="controls"><button id="play" class="primary">暂停旋转</button><button id="side">观察平行间距</button><button id="reset">重置视角</button><label>缩放 <input id="zoom" type="range" min="0.65" max="1.7" step="0.01" value="1"></label></div><div class="legend"><span><i class="dash"></i>空间直角坐标轴</span><span><i class="line"></i>平面交线</span></div></section>
+<aside class="panel"><h2>三个平面</h2><div class="eq"><i class="sw" style="background:#55c6fa"></i><span>Π₁：4x₁ + 8x₂ + 4x₃ = 5</span></div><div class="eq"><i class="sw" style="background:#ffd16a"></i><span>Π₂：5x₁ + 6x₂ + 7x₃ = 5</span></div><div class="eq"><i class="sw" style="background:#fa769a"></i><span>Π₃：3x₁ + 6x₂ + 3x₃ = 9</span></div>
+<div class="proof"><h2>几何验证</h2><p>将第一、第三个方程分别除以 4 和 3：</p><div class="math">x₁ + 2x₂ + x₃ = 5/4</div><div class="math">x₁ + 2x₂ + x₃ = 3</div><p>左边相同，右边不同，因此 Π₁ ∥ Π₃，且不重合。两平面的交集为空。</p><p style="margin-top:10px">Π₂ 分别与它们相交，交线平行且互不重合。</p><div class="result">Π₁ ∩ Π₂ ∩ Π₃ = ∅<br>原方程组无解</div></div><p class="hint">图中有限的平行四边形代表无限延伸的平面。</p></aside></div></main>
+<script>
+const C=document.getElementById('scene'),ctx=C.getContext('2d'),slider=document.getElementById('zoom'),play=document.getElementById('play');
+const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),add=(a,b)=>a.map((x,i)=>x+b[i]),mul=(a,t)=>a.map(x=>x*t),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>mul(a,1/Math.hypot(...a));
+const N=unit([1,2,1]),M=[5,6,7],D=unit(cross(N,M)),B=unit(add(M,mul(N,-dot(M,N))));
+const point=(a,b,d)=>add(add(mul(N,a),mul(B,b)),mul(D,d)),b2=a=>(5-dot(M,N)*a)/dot(M,B);
+const a1=1.25/Math.sqrt(6),a3=3/Math.sqrt(6),center=point(.8,-.65,0);
+const mkParallel=a=>[point(a,-3,-2.4),point(a,2,-2.4),point(a,2,2.4),point(a,-3,2.4)];
+const mkSecond=()=>[point(-.15,b2(-.15),-2.4),point(1.88,b2(1.88),-2.4),point(1.88,b2(1.88),2.4),point(-.15,b2(-.15),2.4)];
+const planes=[{vertices:mkParallel(a1),color:'#55c6fa',name:'Π₁',label:point(a1,1.5,-1.7)},{vertices:mkSecond(),color:'#ffd16a',name:'Π₂',label:point(1.7,b2(1.7),1.7)},{vertices:mkParallel(a3),color:'#fa769a',name:'Π₃',label:point(a3,1.5,-1.7)}];
+let yaw=.65,pitch=.35,zoom=1,auto=true,drag=null,last=0,W,H;
+function resize(){const r=C.getBoundingClientRect(),d=Math.min(devicePixelRatio,2);W=r.width;H=r.height;C.width=Math.round(W*d);C.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0)}new ResizeObserver(resize).observe(C);resize();
+function project(p){let v=add(p,mul(center,-1));let x=Math.cos(yaw)*v[0]-Math.sin(yaw)*v[2],t=Math.sin(yaw)*v[0]+Math.cos(yaw)*v[2],y=Math.cos(pitch)*v[1]-Math.sin(pitch)*t,z=Math.sin(pitch)*v[1]+Math.cos(pitch)*t;let s=Math.min(W,H)*.135*zoom;return [W/2+x*s,H/2-y*s,z]}
+function line(a,b,color,width=1,dash=[]){const p=project(a),q=project(b);ctx.beginPath();ctx.setLineDash(dash);ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();ctx.setLineDash([])}
+function label(p,t,color='#fff'){const [x,y]=project(p);ctx.font='bold 15px Microsoft YaHei, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.strokeStyle='#111a2a';ctx.lineWidth=4;ctx.strokeText(t,x,y);ctx.fillStyle=color;ctx.fillText(t,x,y)}
+function draw(){ctx.clearRect(0,0,W,H);
+for(let i=0;i<3;i++){let a=[0,0,0],b=[0,0,0];a[i]=-3.5;b[i]=3.8;line(a,b,'#b0c4df',1.5,[6,6]);label(b,'x'+['₁','₂','₃'][i],'#d9e7fa')}
+label([0,0,0],'O','#b0c4df');
+const sorted=[...planes].sort((p,q)=>p.vertices.reduce((s,v)=>s+project(v)[2],0)-q.vertices.reduce((s,v)=>s+project(v)[2],0));
+for(const p of sorted){const ps=p.vertices.map(project);ctx.beginPath();ps.forEach((v,i)=>i?ctx.lineTo(v[0],v[1]):ctx.moveTo(v[0],v[1]));ctx.closePath();ctx.fillStyle=p.color+'47';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=p.color;ctx.stroke()}
+for(const a of [a1,a3])line(point(a,b2(a),-2.4),point(a,b2(a),2.4),'#fff1b6',3.4);
+line(point(a1,1.75,2.25),point(a3,1.75,2.25),'#e5f1ff',2,[4,3]); label(point((a1+a3)/2,2.0,2.25),'d > 0','#e5f1ff'); for(const p of planes)label(p.label,p.name,p.color);
+}
+function animate(t){if(auto&&last)yaw+=(Math.min(t-last,40))*0.00024;last=t;draw();requestAnimationFrame(animate)}requestAnimationFrame(animate);
+function toggle(x){auto=x;play.textContent=auto?'暂停旋转':'自动旋转'}play.onclick=()=>toggle(!auto);slider.oninput=()=>zoom=+slider.value;
+document.getElementById('reset').onclick=()=>{yaw=.65;pitch=.35;zoom=1;slider.value=1;toggle(true)};
+document.getElementById('side').onclick=()=>{toggle(false);yaw=Math.atan2(D[0],D[2]);pitch=Math.asin(D[1]);zoom=1.02;slider.value=1.02};
+C.onpointerdown=e=>{toggle(false);drag=[e.clientX,e.clientY];C.setPointerCapture(e.pointerId)};C.onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.008;pitch=Math.max(-1.45,Math.min(1.45,pitch+(e.clientY-drag[1])*.008));drag=[e.clientX,e.clientY]};C.onpointerup=C.onpointercancel=()=>drag=null;C.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.65,Math.min(1.7,zoom*Math.exp(-e.deltaY*.001)));slider.value=zoom},{passive:false});
+</script></body></html>
+
+
